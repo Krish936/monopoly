@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belote Card Game | Casino Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #3949ab 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+            border: 2px solid #ffd700;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            color: #ffd700;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #ddd;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid #ffd700;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 215, 0, 0.2);
+            transform: translateX(-3px);
+        }
+
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+
+        .table {
+            background: linear-gradient(135deg, #0d47a1 0%, #1565c0 100%);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 3px solid #ffd700;
+        }
+
+        .table::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect fill="none" width="100" height="100"/><path fill="%230d47a1" d="M0,0 L100,0 L100,100 L0,100 Z M10,10 L90,10 L90,90 L10,90 Z" opacity="0.2"/></svg>');
+            background-size: 100px;
+            opacity: 0.1;
+        }
+
+        .players-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 20px;
+            height: 100%;
+        }
+
+        .player-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 15px;
+            position: relative;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .player-area.user {
+            border-color: #4caf50;
+        }
+
+        .player-area.active {
+            border-color: #ffd700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .player-label {
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            padding: 8px 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 30px;
+            text-align: center;
+            width: fit-content;
+        }
+
+        .user-label {
+            color: #4caf50;
+        }
+
+        .opponent-label {
+            color: #f44336;
+        }
+
+        .cards-container {
+            display: flex;
+            gap: 10px;
+            min-height: 120px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            width: 80px;
+            height: 112px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            transform-style: preserve-3d;
+            transition: transform 0.3s;
+            position: relative;
+            color: #333;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+        }
+
+        .card.selected {
+            transform: translateY(-20px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .card.red {
+            color: #e53935;
+        }
+
+        .card.black {
+            color: #212121;
+        }
+
+        .card-back {
+            background: linear-gradient(45deg, #c62828, #e53935);
+            border-radius: 8px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .card-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+
+        .card-suit {
+            font-size: 1.2rem;
+            align-self: center;
+        }
+
+        .card-value-bottom {
+            font-size: 1.4rem;
+            font-weight: bold;
+            transform: rotate(180deg);
+        }
+
+        .center-area {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            z-index: 10;
+        }
+
+        .trick-pile {
+            display: flex;
+            gap: 10px;
+        }
+
+        .trump-suit {
+            font-size: 2rem;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+        }
+
+        .controls {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border: 2px solid #ffd700;
+        }
+
+        .balance-panel {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            position: relative;
+        }
+
+        .balance-amount {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffd700;
+            margin: 10px 0;
+        }
+
+        .demo-badge {
+            background: #ffd700;
+            color: #1a237e;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        .balance-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .balance-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            flex: 1;
+        }
+
+        .balance-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .game-status {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .status-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #ffd700;
+        }
+
+        .status-info {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #ddd;
+        }
+
+        .betting-area {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .bet-options {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .bet-option {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 70px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .bet-option:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .bet-option.active {
+            background: #ffd700;
+            color: #1a237e;
+            font-weight: bold;
+        }
+
+        .coin-icon {
+            font-size: 1.2rem;
+        }
+
+        .bet-amount {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .bet-input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .current-bet {
+            background: rgba(255, 215, 0, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #ffd700;
+        }
+
+        .current-bet-amount {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #ffd700;
+            color: #1a237e;
+        }
+
+        .btn-primary:hover {
+            background: #ffeb3b;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .game-info {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .info-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #ffd700;
+        }
+
+        .rules {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #ddd;
+        }
+
+        .message-area {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+            transition: opacity 0.5s;
+        }
+
+        .score-display {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 10px;
+        }
+
+        .score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        @media (max-width: 768px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .card {
+                width: 60px;
+                height: 84px;
+            }
+            
+            .back-btn {
+                position: relative;
+                top: 0;
+                left: 0;
+                margin-bottom: 15px;
+            }
+            
+            .players-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(4, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <button class="back-btn" id="back-btn">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/>
+                </svg>
+                Back to Main
+            </button>
+            <h1>Belote Card Game</h1>
+            <p class="subtitle">A classic trick-taking card game with casino excitement and strategy</p>
+        </header>
+
+        <div class="game-area">
+            <div class="table">
+                <div class="players-container">
+                    <div class="player-area opponent" id="opponent1">
+                        <div class="player-label opponent-label">Opponent 1</div>
+                        <div class="cards-container" id="opponent1-cards">
+                            <!-- Cards will be added dynamically -->
+                        </div>
+                        <div class="score-display">
+                            <div>Score: <span class="score" id="opponent1-score">0</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="player-area opponent" id="opponent2">
+                        <div class="player-label opponent-label">Opponent 2</div>
+                        <div class="cards-container" id="opponent2-cards">
+                            <!-- Cards will be added dynamically -->
+                        </div>
+                        <div class="score-display">
+                            <div>Score: <span class="score" id="opponent2-score">0</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="player-area opponent" id="opponent3">
+                        <div class="player-label opponent-label">Opponent 3</div>
+                        <div class="cards-container" id="opponent3-cards">
+                            <!-- Cards will be added dynamically -->
+                        </div>
+                        <div class="score-display">
+                            <div>Score: <span class="score" id="opponent3-score">0</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="player-area user active" id="user">
+                        <div class="player-label user-label">You</div>
+                        <div class="cards-container" id="user-cards">
+                            <!-- Cards will be added dynamically -->
+                        </div>
+                        <div class="score-display">
+                            <div>Score: <span class="score" id="user-score">0</span></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="center-area">
+                    <div class="trump-suit" id="trump-suit">Trump: ?</div>
+                    <div class="trick-pile" id="trick-pile">
+                        <!-- Cards played in current trick will appear here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="balance-panel">
+                    <div>Demo Balance</div>
+                    <div class="balance-amount">₹<span id="balance" class="demo-balance">10,000</span></div>
+                    <span class="demo-badge">DEMO</span>
+                    <div class="balance-controls">
+                        <button class="balance-btn" id="resetBalance">Reset</button>
+                        <button class="balance-btn" id="addBalance">+₹1000</button>
+                    </div>
+                </div>
+
+                <div class="game-status">
+                    <div class="status-title">Game Status</div>
+                    <div class="status-info" id="game-status">Place your bet to start the game</div>
+                </div>
+                
+                <div class="betting-area">
+                    <h3>Place Your Bet</h3>
+                    
+                    <div class="bet-options">
+                        <button class="bet-option" data-bet="100">
+                            <span class="coin-icon">🪙</span>
+                            ₹100
+                        </button>
+                        <button class="bet-option" data-bet="250">
+                            <span class="coin-icon">🪙</span>
+                            ₹250
+                        </button>
+                        <button class="bet-option" data-bet="500">
+                            <span class="coin-icon">🪙</span>
+                            ₹500
+                        </button>
+                        <button class="bet-option" data-bet="1000">
+                            <span class="coin-icon">🪙</span>
+                            ₹1000
+                        </button>
+                    </div>
+                    
+                    <div class="bet-amount">
+                        <input type="number" class="bet-input" id="bet-amount" placeholder="Custom amount" min="100" max="10000" value="500">
+                    </div>
+                    
+                    <div class="current-bet">
+                        <div>Current Bet</div>
+                        <div class="current-bet-amount">₹<span id="current-bet">0</span></div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="place-bet-btn">Place Bet</button>
+                        <button class="btn btn-secondary" id="start-btn" disabled>Start Game</button>
+                        <button class="btn btn-secondary" id="call-trump-btn" disabled>Call Trump</button>
+                        <button class="btn btn-secondary" id="play-card-btn" disabled>Play Card</button>
+                    </div>
+                </div>
+
+                <div class="game-info">
+                    <div class="info-title">Game Rules</div>
+                    <div class="rules">
+                        <p>• Belote is a trick-taking card game for 4 players</p>
+                        <p>• Players bid to determine the trump suit</p>
+                        <p>• Goal is to win tricks containing valuable cards</p>
+                        <p>• Special combinations (belote, tierce) earn bonus points</p>
+                        <p>• First team to reach 1000 points wins</p>
+                        <p>• Win 2x your bet if you win the round!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="message-area" id="message" style="display: none;"></div>
+
+    <script>
+        // Demo Account Management
+        const DemoAccount = {
+            init: function(defaultBalance = 10000) {
+                if (!localStorage.getItem('casinoDemoBalance')) {
+                    localStorage.setItem('casinoDemoBalance', defaultBalance);
+                }
+                this.updateUI();
+                return this.getBalance();
+            },
+
+            getBalance: function() {
+                return parseFloat(localStorage.getItem('casinoDemoBalance')) || 10000;
+            },
+
+            setBalance: function(amount) {
+                localStorage.setItem('casinoDemoBalance', amount);
+                this.updateUI();
+                return amount;
+            },
+
+            updateBalance: function(change) {
+                const current = this.getBalance();
+                const newBalance = Math.max(0, current + change);
+                return this.setBalance(newBalance);
+            },
+
+            updateUI: function() {
+                const displays = document.querySelectorAll('.demo-balance');
+                const currentBalance = this.getBalance();
+                
+                displays.forEach(el => {
+                    el.textContent = currentBalance.toLocaleString('en-IN');
+                });
+            },
+
+            resetBalance: function(defaultBalance = 10000) {
+                return this.setBalance(defaultBalance);
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize demo account
+            DemoAccount.init();
+            
+            // Game state
+            const gameState = {
+                balance: DemoAccount.getBalance(),
+                currentBet: 0,
+                gameInProgress: false,
+                roundInProgress: false,
+                trickInProgress: false,
+                betPlaced: false,
+                players: {
+                    user: { id: 'user', name: 'You', cards: [], score: 0, isUser: true },
+                    opponent1: { id: 'opponent1', name: 'Opponent 1', cards: [], score: 0, isUser: false },
+                    opponent2: { id: 'opponent2', name: 'Opponent 2', cards: [], score: 0, isUser: false },
+                    opponent3: { id: 'opponent3', name: 'Opponent 3', cards: [], score: 0, isUser: false }
+                },
+                deck: [],
+                trumpSuit: null,
+                currentPlayer: null,
+                trickCards: [],
+                playerOrder: ['user', 'opponent1', 'opponent2', 'opponent3']
+            };
+
+            // DOM elements
+            const balanceEl = document.getElementById('balance');
+            const currentBetEl = document.getElementById('current-bet');
+            const placeBetBtn = document.getElementById('place-bet-btn');
+            const startBtn = document.getElementById('start-btn');
+            const callTrumpBtn = document.getElementById('call-trump-btn');
+            const playCardBtn = document.getElementById('play-card-btn');
+            const backBtn = document.getElementById('back-btn');
+            const gameStatusEl = document.getElementById('game-status');
+            const trumpSuitEl = document.getElementById('trump-suit');
+            const trickPileEl = document.getElementById('trick-pile');
+            const messageEl = document.getElementById('message');
+            const betAmountInput = document.getElementById('bet-amount');
+            const betOptions = document.querySelectorAll('.bet-option');
+            const resetBalanceBtn = document.getElementById('resetBalance');
+            const addBalanceBtn = document.getElementById('addBalance');
+
+            // Card suits and values for Belote
+            const suits = ['hearts', 'diamonds', 'clubs', 'spades'];
+            const values = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+
+            // Initialize game
+            initGame();
+
+            // Event listeners
+            placeBetBtn.addEventListener('click', placeBet);
+            startBtn.addEventListener('click', startGame);
+            callTrumpBtn.addEventListener('click', callTrump);
+            playCardBtn.addEventListener('click', playCard);
+            backBtn.addEventListener('click', function() {
+                window.location.href = 'cards.html';
+            });
+
+            // Balance control buttons
+            resetBalanceBtn.addEventListener('click', function() {
+                DemoAccount.resetBalance();
+                gameState.balance = DemoAccount.getBalance();
+                updateBalanceDisplay();
+                showMessage('Demo balance reset to ₹10,000', 'success');
+            });
+
+            addBalanceBtn.addEventListener('click', function() {
+                DemoAccount.updateBalance(1000);
+                gameState.balance = DemoAccount.getBalance();
+                updateBalanceDisplay();
+                showMessage('Added ₹1,000 to demo balance', 'success');
+            });
+
+            // Bet option selection
+            betOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    if (gameState.betPlaced || gameState.gameInProgress) return;
+                    
+                    // Remove active class from all options
+                    betOptions.forEach(opt => opt.classList.remove('active'));
+                    
+                    // Add active class to clicked option
+                    this.classList.add('active');
+                    
+                    // Set bet amount
+                    const betAmount = parseInt(this.getAttribute('data-bet'));
+                    betAmountInput.value = betAmount;
+                });
+            });
+
+            betAmountInput.addEventListener('input', function() {
+                if (gameState.betPlaced || gameState.gameInProgress) return;
+                
+                // Remove active class from all options when custom amount is entered
+                betOptions.forEach(opt => opt.classList.remove('active'));
+            });
+
+            // Game functions
+            function initGame() {
+                updateBalanceDisplay();
+                resetGame();
+            }
+
+            function placeBet() {
+                if (gameState.betPlaced || gameState.gameInProgress) return;
+                
+                // Get bet amount
+                const betAmount = parseInt(betAmountInput.value);
+                
+                // Validate bet
+                if (!betAmount || betAmount < 100) {
+                    showMessage('Minimum bet is ₹100!', 'error');
+                    return;
+                }
+                
+                if (betAmount > gameState.balance) {
+                    showMessage('Insufficient balance!', 'error');
+                    return;
+                }
+                
+                // Place bet
+                gameState.currentBet = betAmount;
+                gameState.betPlaced = true;
+                
+                // Update UI
+                currentBetEl.textContent = betAmount.toLocaleString('en-IN');
+                placeBetBtn.disabled = true;
+                betAmountInput.disabled = true;
+                betOptions.forEach(opt => opt.disabled = true);
+                startBtn.disabled = false;
+                
+                updateGameStatus(`Bet placed: ₹${betAmount.toLocaleString('en-IN')}. Ready to start game!`);
+                showMessage(`Bet of ₹${betAmount.toLocaleString('en-IN')} placed successfully!`, 'success');
+            }
+
+            function createDeck() {
+                gameState.deck = [];
+                
+                for (let suit of suits) {
+                    for (let value of values) {
+                        gameState.deck.push({ suit, value });
+                    }
+                }
+                
+                // Shuffle the deck
+                shuffleDeck();
+            }
+
+            function shuffleDeck() {
+                for (let i = gameState.deck.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [gameState.deck[i], gameState.deck[j]] = [gameState.deck[j], gameState.deck[i]];
+                }
+            }
+
+            function startGame() {
+                if (!gameState.betPlaced || gameState.gameInProgress) return;
+                
+                // Deduct bet from balance
+                gameState.balance -= gameState.currentBet;
+                DemoAccount.setBalance(gameState.balance);
+                updateBalanceDisplay();
+                
+                // Set game state
+                gameState.gameInProgress = true;
+                gameState.roundInProgress = true;
+                
+                // Reset scores for new game
+                Object.values(gameState.players).forEach(player => {
+                    player.score = 0;
+                    player.cards = [];
+                });
+                
+                // Update UI
+                startBtn.disabled = true;
+                callTrumpBtn.disabled = false;
+                updateGameStatus("Game started! Call trump suit.");
+                
+                // Create and shuffle deck
+                createDeck();
+                
+                // Deal cards
+                dealCards();
+                
+                // Set first player (user starts)
+                gameState.currentPlayer = 'user';
+                updatePlayerTurn();
+            }
+
+            function dealCards() {
+                // Deal 8 cards to each player (32-card deck)
+                for (let i = 0; i < 8; i++) {
+                    for (let playerId of gameState.playerOrder) {
+                        if (gameState.deck.length === 0) break;
+                        const card = gameState.deck.pop();
+                        gameState.players[playerId].cards.push(card);
+                    }
+                }
+                
+                // Render player cards
+                renderPlayerCards();
+            }
+
+            function renderPlayerCards() {
+                // Clear all card containers
+                document.querySelectorAll('.cards-container').forEach(container => {
+                    container.innerHTML = '';
+                });
+                
+                // Render cards for each player
+                for (let playerId of gameState.playerOrder) {
+                    const player = gameState.players[playerId];
+                    const container = document.getElementById(`${playerId}-cards`);
+                    
+                    player.cards.forEach(card => {
+                        const cardEl = createCardElement(card, player.isUser);
+                        container.appendChild(cardEl);
+                    });
+                }
+            }
+
+            function createCardElement(card, isUser) {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card';
+                
+                // Determine card color based on suit
+                if (card.suit === 'hearts' || card.suit === 'diamonds') {
+                    cardEl.classList.add('red');
+                } else {
+                    cardEl.classList.add('black');
+                }
+                
+                // Get suit symbol
+                let suitSymbol;
+                switch(card.suit) {
+                    case 'hearts': suitSymbol = '♥'; break;
+                    case 'diamonds': suitSymbol = '♦'; break;
+                    case 'clubs': suitSymbol = '♣'; break;
+                    case 'spades': suitSymbol = '♠'; break;
+                }
+                
+                if (isUser) {
+                    // Show card face for user
+                    cardEl.innerHTML = `
+                        <div class="card-value">${card.value}</div>
+                        <div class="card-suit">${suitSymbol}</div>
+                        <div class="card-value-bottom">${card.value}</div>
+                    `;
+                    
+                    // Add click event for user to select card
+                    cardEl.addEventListener('click', function() {
+                        if (gameState.currentPlayer !== 'user' || !gameState.trickInProgress) return;
+                        
+                        // Toggle card selection
+                        document.querySelectorAll('.card.selected').forEach(c => {
+                            c.classList.remove('selected');
+                        });
+                        cardEl.classList.add('selected');
+                    });
+                } else {
+                    // Show card back for opponents
+                    cardEl.innerHTML = `
+                        <div class="card-back"></div>
+                    `;
+                }
+                
+                return cardEl;
+            }
+
+            function callTrump() {
+                if (!gameState.roundInProgress || gameState.trumpSuit) return;
+                
+                // User calls a random trump suit for simplicity
+                const randomSuit = suits[Math.floor(Math.random() * suits.length)];
+                gameState.trumpSuit = randomSuit;
+                
+                // Update UI
+                let suitSymbol;
+                switch(gameState.trumpSuit) {
+                    case 'hearts': suitSymbol = '♥'; break;
+                    case 'diamonds': suitSymbol = '♦'; break;
+                    case 'clubs': suitSymbol = '♣'; break;
+                    case 'spades': suitSymbol = '♠'; break;
+                }
+                trumpSuitEl.textContent = `Trump: ${suitSymbol}`;
+                
+                callTrumpBtn.disabled = true;
+                playCardBtn.disabled = false;
+                updateGameStatus("Trump called! You can now play a card.");
+                
+                // Start the first trick
+                startTrick();
+            }
+
+            function startTrick() {
+                gameState.trickInProgress = true;
+                gameState.trickCards = [];
+                trickPileEl.innerHTML = '';
+                
+                updateGameStatus("Your turn to play a card");
+            }
+
+            function playCard() {
+                if (!gameState.trickInProgress || gameState.currentPlayer !== 'user') return;
+                
+                const selectedCard = document.querySelector('.card.selected');
+                if (!selectedCard) {
+                    showMessage('Please select a card to play!', 'error');
+                    return;
+                }
+                
+                // Get the card index from the selected card
+                const cardIndex = Array.from(document.getElementById('user-cards').children).indexOf(selectedCard);
+                if (cardIndex === -1) return;
+                
+                // Play the card
+                const card = gameState.players.user.cards[cardIndex];
+                playUserCard(card, cardIndex);
+            }
+
+            function playUserCard(card, cardIndex) {
+                // Remove card from user's hand
+                gameState.players.user.cards.splice(cardIndex, 1);
+                
+                // Add to trick
+                gameState.trickCards.push({ player: 'user', card });
+                
+                // Render card in trick pile
+                renderCardInTrick(card, true);
+                
+                // Update UI
+                renderPlayerCards();
+                document.querySelectorAll('.card.selected').forEach(c => c.classList.remove('selected'));
+                
+                // Move to next player
+                gameState.currentPlayer = getNextPlayer('user');
+                updatePlayerTurn();
+                
+                // AI players play their cards
+                setTimeout(() => playAICards(), 1000);
+            }
+
+            function playAICards() {
+                if (!gameState.trickInProgress) return;
+                
+                // Simulate AI players taking turns
+                let currentAI = gameState.currentPlayer;
+                while (currentAI !== 'user' && gameState.trickInProgress) {
+                    const player = gameState.players[currentAI];
+                    
+                    // AI selects a random card from their hand
+                    if (player.cards.length > 0) {
+                        const cardIndex = Math.floor(Math.random() * player.cards.length);
+                        const card = player.cards[cardIndex];
+                        
+                        // Remove card from AI's hand
+                        player.cards.splice(cardIndex, 1);
+                        
+                        // Add to trick
+                        gameState.trickCards.push({ player: currentAI, card });
+                        
+                        // Render card in trick pile
+                        renderCardInTrick(card, false);
+                    }
+                    
+                    // Move to next player or end trick if all players have played
+                    if (gameState.trickCards.length === 4) {
+                        endTrick();
+                        break;
+                    } else {
+                        currentAI = getNextPlayer(currentAI);
+                        gameState.currentPlayer = currentAI;
+                        updatePlayerTurn();
+                    }
+                }
+                
+                // If it's user's turn again, enable play button
+                if (gameState.currentPlayer === 'user' && gameState.trickInProgress) {
+                    playCardBtn.disabled = false;
+                    updateGameStatus("Your turn to play a card");
+                }
+            }
+
+            function renderCardInTrick(card, isUser) {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card';
+                
+                // Determine card color based on suit
+                if (card.suit === 'hearts' || card.suit === 'diamonds') {
+                    cardEl.classList.add('red');
+                } else {
+                    cardEl.classList.add('black');
+                }
+                
+                // Get suit symbol
+                let suitSymbol;
+                switch(card.suit) {
+                    case 'hearts': suitSymbol = '♥'; break;
+                    case 'diamonds': suitSymbol = '♦'; break;
+                    case 'clubs': suitSymbol = '♣'; break;
+                    case 'spades': suitSymbol = '♠'; break;
+                }
+                
+                cardEl.innerHTML = `
+                    <div class="card-value">${card.value}</div>
+                    <div class="card-suit">${suitSymbol}</div>
+                    <div class="card-value-bottom">${card.value}</div>
+                `;
+                
+                // Add small animation
+                cardEl.style.opacity = '0';
+                cardEl.style.transform = 'scale(0.5)';
+                trickPileEl.appendChild(cardEl);
+                
+                setTimeout(() => {
+                    cardEl.style.opacity = '1';
+                    cardEl.style.transform = 'scale(1)';
+                }, 10);
+            }
+
+            function endTrick() {
+                gameState.trickInProgress = false;
+                
+                // Determine trick winner (simplified logic)
+                const winningPlayer = determineTrickWinner();
+                
+                // Award points to winning player
+                gameState.players[winningPlayer].score += 10;
+                
+                updateGameStatus(`Trick won by ${gameState.players[winningPlayer].name}!`);
+                updateScores();
+                
+                // Check if round is over
+                if (gameState.players.user.cards.length === 0) {
+                    endRound();
+                } else {
+                    // Start next trick with winning player
+                    gameState.currentPlayer = winningPlayer;
+                    setTimeout(() => startTrick(), 2000);
+                    
+                    // If next player is user, enable play button
+                    if (gameState.currentPlayer === 'user') {
+                        setTimeout(() => {
+                            playCardBtn.disabled = false;
+                            updateGameStatus("Your turn to play a card");
+                        }, 2000);
+                    } else {
+                        // AI players will play
+                        setTimeout(() => playAICards(), 2000);
+                    }
+                }
+            }
+
+            function determineTrickWinner() {
+                // Simplified trick winner determination
+                // In real Belote, this would consider trump suit and card values
+                return gameState.playerOrder[Math.floor(Math.random() * 4)];
+            }
+
+            function endRound() {
+                gameState.roundInProgress = false;
+                
+                // Determine round winner and update balance
+                const userScore = gameState.players.user.score;
+                const maxAIScore = Math.max(
+                    gameState.players.opponent1.score,
+                    gameState.players.opponent2.score,
+                    gameState.players.opponent3.score
+                );
+                
+                if (userScore > maxAIScore) {
+                    const winnings = gameState.currentBet * 2;
+                    gameState.balance += winnings;
+                    DemoAccount.setBalance(gameState.balance);
+                    showMessage(`You won the round! +₹${winnings.toLocaleString('en-IN')}`, 'win');
+                    updateGameStatus("You won the round!");
+                } else {
+                    showMessage("You lost the round.", 'lose');
+                    updateGameStatus("You lost the round.");
+                }
+                
+                updateBalanceDisplay();
+                
+                // Reset for next round
+                setTimeout(() => {
+                    resetRound();
+                }, 3000);
+            }
+
+            function resetRound() {
+                gameState.roundInProgress = true;
+                gameState.trumpSuit = null;
+                gameState.trickCards = [];
+                
+                // Update UI
+                trumpSuitEl.textContent = 'Trump: ?';
+                trickPileEl.innerHTML = '';
+                callTrumpBtn.disabled = false;
+                playCardBtn.disabled = true;
+                
+                // Deal new cards
+                createDeck();
+                dealCards();
+                
+                // User starts
+                gameState.currentPlayer = 'user';
+                updatePlayerTurn();
+                updateGameStatus("New round! Call trump suit.");
+            }
+
+            function resetGame() {
+                gameState.gameInProgress = false;
+                gameState.roundInProgress = false;
+                gameState.trickInProgress = false;
+                gameState.trumpSuit = null;
+                gameState.currentPlayer = null;
+                gameState.trickCards = [];
+                gameState.betPlaced = false;
+                gameState.currentBet = 0;
+                
+                // Reset UI
+                placeBetBtn.disabled = false;
+                startBtn.disabled = true;
+                callTrumpBtn.disabled = true;
+                playCardBtn.disabled = true;
+                betAmountInput.disabled = false;
+                betOptions.forEach(opt => opt.disabled = false);
+                trumpSuitEl.textContent = 'Trump: ?';
+                trickPileEl.innerHTML = '';
+                currentBetEl.textContent = '0';
+                updateGameStatus("Place your bet to start the game");
+                
+                // Clear all cards
+                document.querySelectorAll('.cards-container').forEach(container => {
+                    container.innerHTML = '';
+                });
+                
+                // Reset bet options
+                betOptions.forEach(opt => opt.classList.remove('active'));
+                betAmountInput.value = '500';
+                
+                hideMessage();
+            }
+
+            function getNextPlayer(currentPlayer) {
+                const currentIndex = gameState.playerOrder.indexOf(currentPlayer);
+                return gameState.playerOrder[(currentIndex + 1) % 4];
+            }
+
+            function updatePlayerTurn() {
+                // Remove active class from all players
+                document.querySelectorAll('.player-area').forEach(area => {
+                    area.classList.remove('active');
+                });
+                
+                // Add active class to current player
+                if (gameState.currentPlayer) {
+                    document.getElementById(gameState.currentPlayer).classList.add('active');
+                }
+            }
+
+            function updateGameStatus(status) {
+                gameStatusEl.textContent = status;
+            }
+
+            function updateScores() {
+                for (let playerId of gameState.playerOrder) {
+                    document.getElementById(`${playerId}-score`).textContent = gameState.players[playerId].score;
+                }
+            }
+
+            function updateBalanceDisplay() {
+                balanceEl.textContent = gameState.balance.toLocaleString('en-IN');
+                DemoAccount.updateUI();
+            }
+
+            function showMessage(text, type) {
+                messageEl.textContent = text;
+                messageEl.style.display = 'block';
+                
+                // Set color based on message type
+                if (type === 'error') {
+                    messageEl.style.background = 'rgba(211, 47, 47, 0.9)';
+                } else if (type === 'win') {
+                    messageEl.style.background = 'rgba(56, 142, 60, 0.9)';
+                } else if (type === 'success') {
+                    messageEl.style.background = 'rgba(25, 118, 210, 0.9)';
+                } else {
+                    messageEl.style.background = 'rgba(0, 0, 0, 0.8)';
+                }
+                
+                // Auto-hide after 5 seconds
+                setTimeout(hideMessage, 5000);
+            }
+
+            function hideMessage() {
+                messageEl.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

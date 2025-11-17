@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chemin de Fer | Classic Casino Card Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a3d1e 0%, #1a5e2c 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            color: #f8e71c;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #ddd;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(-3px);
+        }
+
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+
+        .table {
+            background: linear-gradient(135deg, #1e6b3a 0%, #0f4d25 100%);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .table::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect fill="none" width="100" height="100"/><path fill="%230a3d1e" d="M0,0 L100,0 L100,100 L0,100 Z M10,10 L90,10 L90,90 L10,90 Z" opacity="0.2"/></svg>');
+            background-size: 100px;
+            opacity: 0.1;
+        }
+
+        .player-area, .banker-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .area-label {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            padding: 8px 20px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 30px;
+            text-align: center;
+            width: fit-content;
+        }
+
+        .player-label {
+            color: #4fc3f7;
+        }
+
+        .banker-label {
+            color: #ff5252;
+        }
+
+        .cards-container {
+            display: flex;
+            gap: 15px;
+            min-height: 140px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            width: 100px;
+            height: 140px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+            position: relative;
+            color: #333;
+        }
+
+        .card.red {
+            color: #e53935;
+        }
+
+        .card.black {
+            color: #212121;
+        }
+
+        .card-back {
+            background: linear-gradient(45deg, #c62828, #e53935);
+            border-radius: 8px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+        }
+
+        .card-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .card-suit {
+            font-size: 1.5rem;
+            align-self: center;
+        }
+
+        .card-value-bottom {
+            font-size: 1.8rem;
+            font-weight: bold;
+            transform: rotate(180deg);
+        }
+
+        .controls {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .balance-panel {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            position: relative;
+        }
+
+        .balance-amount {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #f8e71c;
+            margin: 10px 0;
+        }
+
+        .demo-badge {
+            background: #f8e71c;
+            color: #0a3d1e;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        .balance-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .balance-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            flex: 1;
+        }
+
+        .balance-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .betting-area {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .bet-options {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .bet-option {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .bet-option:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .bet-option.active {
+            background: #f8e71c;
+            color: #0a3d1e;
+            font-weight: bold;
+        }
+
+        .bet-amount {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .bet-input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+        }
+
+        .bet-selection {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .bet-on {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .bet-on:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .bet-on.active {
+            border-color: #f8e71c;
+            background: rgba(248, 231, 28, 0.2);
+            font-weight: bold;
+        }
+
+        .bet-on.player.active {
+            border-color: #4fc3f7;
+            background: rgba(79, 195, 247, 0.2);
+        }
+
+        .bet-on.banker.active {
+            border-color: #ff5252;
+            background: rgba(255, 82, 82, 0.2);
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #f8e71c;
+            color: #0a3d1e;
+        }
+
+        .btn-primary:hover {
+            background: #ffeb3b;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .game-info {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .info-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #f8e71c;
+        }
+
+        .rules {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #ddd;
+        }
+
+        .message-area {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 30px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+            transition: opacity 0.5s;
+        }
+
+        .score-display {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 10px;
+        }
+
+        .score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #f8e71c;
+        }
+
+        .current-bet {
+            background: rgba(248, 231, 28, 0.2);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #f8e71c;
+            margin-top: 10px;
+        }
+
+        .current-bet-amount {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #f8e71c;
+        }
+
+        @media (max-width: 768px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .card {
+                width: 80px;
+                height: 112px;
+            }
+            
+            .back-btn {
+                position: relative;
+                top: 0;
+                left: 0;
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <button class="back-btn" id="back-btn">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/>
+                </svg>
+                Back to Main
+            </button>
+            <h1>Chemin de Fer</h1>
+            <p class="subtitle">A classic baccarat variation where you compete against the banker in this elegant card game of chance</p>
+        </header>
+
+        <div class="game-area">
+            <div class="table">
+                <div class="banker-area">
+                    <div class="area-label banker-label">Banker</div>
+                    <div class="cards-container" id="banker-cards">
+                        <!-- Cards will be added dynamically -->
+                    </div>
+                    <div class="score-display">
+                        <div>Score: <span class="score" id="banker-score">0</span></div>
+                    </div>
+                </div>
+
+                <div class="player-area">
+                    <div class="area-label player-label">Player</div>
+                    <div class="cards-container" id="player-cards">
+                        <!-- Cards will be added dynamically -->
+                    </div>
+                    <div class="score-display">
+                        <div>Score: <span class="score" id="player-score">0</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="balance-panel">
+                    <div>Demo Balance</div>
+                    <div class="balance-amount">₹<span id="balance" class="demo-balance">10,000</span></div>
+                    <span class="demo-badge">DEMO</span>
+                    <div class="balance-controls">
+                        <button class="balance-btn" id="resetBalance">Reset</button>
+                        <button class="balance-btn" id="addBalance">+₹1000</button>
+                    </div>
+                </div>
+
+                <div class="betting-area">
+                    <h3>Place Your Bet</h3>
+                    
+                    <div class="bet-selection">
+                        <div class="bet-on player" data-bet-on="player">Player</div>
+                        <div class="bet-on banker" data-bet-on="banker">Banker</div>
+                    </div>
+                    
+                    <div class="bet-options">
+                        <button class="bet-option" data-bet="500">₹500</button>
+                        <button class="bet-option" data-bet="1000">₹1000</button>
+                        <button class="bet-option" data-bet="2000">₹2000</button>
+                        <button class="bet-option" data-bet="5000">₹5000</button>
+                    </div>
+                    
+                    <div class="bet-amount">
+                        <input type="number" class="bet-input" id="bet-amount" placeholder="Custom amount" min="100" max="10000" value="1000">
+                    </div>
+
+                    <div class="current-bet">
+                        <div>Current Bet</div>
+                        <div class="current-bet-amount">₹<span id="current-bet">0</span></div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="deal-btn">Deal Cards</button>
+                        <button class="btn btn-secondary" id="reset-btn">New Game</button>
+                    </div>
+                </div>
+
+                <div class="game-info">
+                    <div class="info-title">Game Rules</div>
+                    <div class="rules">
+                        <p>• Bet on Player or Banker to win</p>
+                        <p>• Closest to 9 wins</p>
+                        <p>• Cards 2-9 = face value, 10-K = 0, A = 1</p>
+                        <p>• If total > 9, only the last digit counts</p>
+                        <p>• Banker wins pay 95% (5% commission)</p>
+                        <p>• Player wins pay 1:1</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="message-area" id="message" style="display: none;"></div>
+
+    <script>
+        // Demo Account Management
+        const DemoAccount = {
+            init: function(defaultBalance = 10000) {
+                if (!localStorage.getItem('casinoDemoBalance')) {
+                    localStorage.setItem('casinoDemoBalance', defaultBalance);
+                }
+                this.updateUI();
+                return this.getBalance();
+            },
+
+            getBalance: function() {
+                return parseFloat(localStorage.getItem('casinoDemoBalance')) || 10000;
+            },
+
+            setBalance: function(amount) {
+                localStorage.setItem('casinoDemoBalance', amount);
+                this.updateUI();
+                return amount;
+            },
+
+            updateBalance: function(change) {
+                const current = this.getBalance();
+                const newBalance = Math.max(0, current + change);
+                return this.setBalance(newBalance);
+            },
+
+            updateUI: function() {
+                const displays = document.querySelectorAll('.demo-balance');
+                const currentBalance = this.getBalance();
+                
+                displays.forEach(el => {
+                    el.textContent = currentBalance.toLocaleString('en-IN');
+                });
+            },
+
+            resetBalance: function(defaultBalance = 10000) {
+                return this.setBalance(defaultBalance);
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize demo account
+            DemoAccount.init();
+            
+            // Game state
+            const gameState = {
+                balance: DemoAccount.getBalance(),
+                currentBet: 0,
+                betOn: null, // 'player' or 'banker'
+                gameInProgress: false,
+                playerCards: [],
+                bankerCards: [],
+                deck: []
+            };
+
+            // DOM elements
+            const balanceEl = document.getElementById('balance');
+            const currentBetEl = document.getElementById('current-bet');
+            const betAmountInput = document.getElementById('bet-amount');
+            const dealBtn = document.getElementById('deal-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const backBtn = document.getElementById('back-btn');
+            const betOptions = document.querySelectorAll('.bet-option');
+            const betOnOptions = document.querySelectorAll('.bet-on');
+            const playerCardsContainer = document.getElementById('player-cards');
+            const bankerCardsContainer = document.getElementById('banker-cards');
+            const playerScoreEl = document.getElementById('player-score');
+            const bankerScoreEl = document.getElementById('banker-score');
+            const messageEl = document.getElementById('message');
+            const resetBalanceBtn = document.getElementById('resetBalance');
+            const addBalanceBtn = document.getElementById('addBalance');
+
+            // Initialize game
+            initGame();
+
+            // Event listeners
+            dealBtn.addEventListener('click', startGame);
+            resetBtn.addEventListener('click', resetGame);
+            backBtn.addEventListener('click', function() {
+                window.location.href = 'cards.html';
+            });
+
+            // Balance control buttons
+            resetBalanceBtn.addEventListener('click', function() {
+                DemoAccount.resetBalance();
+                gameState.balance = DemoAccount.getBalance();
+                updateBalanceDisplay();
+                showMessage('Demo balance reset to ₹10,000', 'success');
+            });
+
+            addBalanceBtn.addEventListener('click', function() {
+                DemoAccount.updateBalance(1000);
+                gameState.balance = DemoAccount.getBalance();
+                updateBalanceDisplay();
+                showMessage('Added ₹1,000 to demo balance', 'success');
+            });
+            
+            betOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    if (gameState.gameInProgress) return;
+                    
+                    // Remove active class from all options
+                    betOptions.forEach(opt => opt.classList.remove('active'));
+                    
+                    // Add active class to clicked option
+                    this.classList.add('active');
+                    
+                    // Set bet amount
+                    const betAmount = parseInt(this.getAttribute('data-bet'));
+                    betAmountInput.value = betAmount;
+                    gameState.currentBet = betAmount;
+                    currentBetEl.textContent = betAmount.toLocaleString('en-IN');
+                });
+            });
+
+            betOnOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    if (gameState.gameInProgress) return;
+                    
+                    // Remove active class from all options
+                    betOnOptions.forEach(opt => opt.classList.remove('active'));
+                    
+                    // Add active class to clicked option
+                    this.classList.add('active');
+                    
+                    // Set bet selection
+                    gameState.betOn = this.getAttribute('data-bet-on');
+                });
+            });
+
+            betAmountInput.addEventListener('input', function() {
+                if (gameState.gameInProgress) return;
+                
+                // Remove active class from all options when custom amount is entered
+                betOptions.forEach(opt => opt.classList.remove('active'));
+                
+                // Set bet amount
+                const betAmount = parseInt(this.value) || 0;
+                gameState.currentBet = betAmount;
+                currentBetEl.textContent = betAmount.toLocaleString('en-IN');
+            });
+
+            // Game functions
+            function initGame() {
+                updateBalanceDisplay();
+                createDeck();
+                resetGame();
+            }
+
+            function createDeck() {
+                const suits = ['hearts', 'diamonds', 'clubs', 'spades'];
+                const values = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+                
+                gameState.deck = [];
+                
+                for (let suit of suits) {
+                    for (let value of values) {
+                        gameState.deck.push({ suit, value });
+                    }
+                }
+                
+                // Shuffle the deck
+                shuffleDeck();
+            }
+
+            function shuffleDeck() {
+                for (let i = gameState.deck.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [gameState.deck[i], gameState.deck[j]] = [gameState.deck[j], gameState.deck[i]];
+                }
+            }
+
+            function startGame() {
+                if (gameState.gameInProgress) return;
+                
+                // Validate bet
+                if (!gameState.currentBet || gameState.currentBet < 100) {
+                    showMessage('Minimum bet is ₹100!', 'error');
+                    return;
+                }
+                
+                if (gameState.currentBet > gameState.balance) {
+                    showMessage('Insufficient balance!', 'error');
+                    return;
+                }
+                
+                if (!gameState.betOn) {
+                    showMessage('Please select Player or Banker to bet on!', 'error');
+                    return;
+                }
+                
+                // Set game state
+                gameState.gameInProgress = true;
+                gameState.playerCards = [];
+                gameState.bankerCards = [];
+                
+                // Clear card containers
+                playerCardsContainer.innerHTML = '';
+                bankerCardsContainer.innerHTML = '';
+                playerScoreEl.textContent = '0';
+                bankerScoreEl.textContent = '0';
+                
+                // Update UI
+                dealBtn.disabled = true;
+                betAmountInput.disabled = true;
+                betOptions.forEach(opt => opt.disabled = true);
+                betOnOptions.forEach(opt => opt.disabled = true);
+                
+                // Deduct bet from balance
+                gameState.balance -= gameState.currentBet;
+                DemoAccount.setBalance(gameState.balance);
+                updateBalanceDisplay();
+                
+                showMessage(`Bet placed: ₹${gameState.currentBet.toLocaleString('en-IN')} on ${gameState.betOn}`, 'info');
+                
+                // Deal initial cards
+                setTimeout(() => {
+                    dealCard('player');
+                }, 500);
+                
+                setTimeout(() => {
+                    dealCard('banker');
+                }, 1000);
+                
+                setTimeout(() => {
+                    dealCard('player');
+                }, 1500);
+                
+                setTimeout(() => {
+                    dealCard('banker');
+                }, 2000);
+                
+                // Determine winner after cards are dealt
+                setTimeout(() => {
+                    determineWinner();
+                }, 3000);
+            }
+
+            function dealCard(target) {
+                if (gameState.deck.length === 0) {
+                    createDeck();
+                }
+                
+                const card = gameState.deck.pop();
+                
+                if (target === 'player') {
+                    gameState.playerCards.push(card);
+                    renderCard(card, playerCardsContainer);
+                    updateScoreDisplay('player');
+                } else {
+                    gameState.bankerCards.push(card);
+                    renderCard(card, bankerCardsContainer);
+                    updateScoreDisplay('banker');
+                }
+            }
+
+            function renderCard(card, container) {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card';
+                
+                // Determine card color based on suit
+                if (card.suit === 'hearts' || card.suit === 'diamonds') {
+                    cardEl.classList.add('red');
+                } else {
+                    cardEl.classList.add('black');
+                }
+                
+                // Get suit symbol
+                let suitSymbol;
+                switch(card.suit) {
+                    case 'hearts': suitSymbol = '♥'; break;
+                    case 'diamonds': suitSymbol = '♦'; break;
+                    case 'clubs': suitSymbol = '♣'; break;
+                    case 'spades': suitSymbol = '♠'; break;
+                }
+                
+                cardEl.innerHTML = `
+                    <div class="card-value">${card.value}</div>
+                    <div class="card-suit">${suitSymbol}</div>
+                    <div class="card-value-bottom">${card.value}</div>
+                `;
+                
+                // Add card with animation
+                cardEl.style.opacity = '0';
+                cardEl.style.transform = 'translateY(-20px) rotate(-5deg)';
+                container.appendChild(cardEl);
+                
+                // Animate card appearance
+                setTimeout(() => {
+                    cardEl.style.opacity = '1';
+                    cardEl.style.transform = 'translateY(0) rotate(0)';
+                }, 10);
+            }
+
+            function calculateScore(cards) {
+                let score = 0;
+                
+                for (let card of cards) {
+                    if (card.value === 'A') {
+                        score += 1;
+                    } else if (['10', 'J', 'Q', 'K'].includes(card.value)) {
+                        score += 0;
+                    } else {
+                        score += parseInt(card.value);
+                    }
+                }
+                
+                // In baccarat, only the last digit counts
+                return score % 10;
+            }
+
+            function updateScoreDisplay(target) {
+                const score = target === 'player' 
+                    ? calculateScore(gameState.playerCards)
+                    : calculateScore(gameState.bankerCards);
+                
+                if (target === 'player') {
+                    playerScoreEl.textContent = score;
+                } else {
+                    bankerScoreEl.textContent = score;
+                }
+            }
+
+            function determineWinner() {
+                const playerScore = calculateScore(gameState.playerCards);
+                const bankerScore = calculateScore(gameState.bankerCards);
+                
+                let winner = '';
+                let message = '';
+                
+                if (playerScore > bankerScore) {
+                    winner = 'player';
+                    message = `Player wins with ${playerScore}!`;
+                } else if (bankerScore > playerScore) {
+                    winner = 'banker';
+                    message = `Banker wins with ${bankerScore}!`;
+                } else {
+                    winner = 'tie';
+                    message = `It's a tie! Both have ${playerScore}`;
+                }
+                
+                // Handle payout
+                if (winner === gameState.betOn) {
+                    let payout = gameState.currentBet;
+                    if (winner === 'banker') {
+                        payout = Math.floor(gameState.currentBet * 0.95); // Banker pays 5% commission
+                    }
+                    gameState.balance += gameState.currentBet + payout;
+                    DemoAccount.setBalance(gameState.balance);
+                    message += ` You win ₹${payout.toLocaleString('en-IN')}!`;
+                    showMessage(message, 'win');
+                } else if (winner === 'tie') {
+                    gameState.balance += gameState.currentBet; // Return bet on tie
+                    DemoAccount.setBalance(gameState.balance);
+                    message += ' Your bet is returned.';
+                    showMessage(message, 'info');
+                } else {
+                    message += ' You lose your bet.';
+                    showMessage(message, 'lose');
+                }
+                
+                updateBalanceDisplay();
+                
+                // Enable controls for next round
+                setTimeout(() => {
+                    dealBtn.disabled = false;
+                    betAmountInput.disabled = false;
+                    betOptions.forEach(opt => opt.disabled = false);
+                    betOnOptions.forEach(opt => opt.disabled = false);
+                    gameState.gameInProgress = false;
+                }, 4000);
+            }
+
+            function resetGame() {
+                gameState.currentBet = 0;
+                gameState.betOn = null;
+                gameState.playerCards = [];
+                gameState.bankerCards = [];
+                gameState.gameInProgress = false;
+                
+                // Reset UI
+                playerCardsContainer.innerHTML = '';
+                bankerCardsContainer.innerHTML = '';
+                playerScoreEl.textContent = '0';
+                bankerScoreEl.textContent = '0';
+                betAmountInput.value = '1000';
+                currentBetEl.textContent = '0';
+                dealBtn.disabled = false;
+                betAmountInput.disabled = false;
+                betOptions.forEach(opt => {
+                    opt.disabled = false;
+                    opt.classList.remove('active');
+                });
+                betOnOptions.forEach(opt => {
+                    opt.disabled = false;
+                    opt.classList.remove('active');
+                });
+                
+                hideMessage();
+                createDeck();
+            }
+
+            function updateBalanceDisplay() {
+                balanceEl.textContent = gameState.balance.toLocaleString('en-IN');
+                DemoAccount.updateUI();
+            }
+
+            function showMessage(text, type) {
+                messageEl.textContent = text;
+                messageEl.style.display = 'block';
+                
+                // Set color based on message type
+                if (type === 'error') {
+                    messageEl.style.background = 'rgba(211, 47, 47, 0.9)';
+                } else if (type === 'win') {
+                    messageEl.style.background = 'rgba(56, 142, 60, 0.9)';
+                } else if (type === 'success') {
+                    messageEl.style.background = 'rgba(25, 118, 210, 0.9)';
+                } else {
+                    messageEl.style.background = 'rgba(0, 0, 0, 0.8)';
+                }
+                
+                // Auto-hide after 5 seconds
+                setTimeout(hideMessage, 5000);
+            }
+
+            function hideMessage() {
+                messageEl.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

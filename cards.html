@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Cards Casino</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #0c2461;
+            --secondary: #1e3799;
+            --accent: #ffcc00;
+            --accent-dark: #ff9a00;
+            --success: #00b894;
+            --danger: #e55039;
+            --light: rgba(255, 255, 255, 0.9);
+            --dark: rgba(0, 0, 0, 0.8);
+            --indian: #FF9933;
+            --american: #3C3B6E;
+            --european: #0055A4;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-hover: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(to right, var(--accent-dark), var(--accent));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.3);
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            color: var(--accent);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .balance {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .balance::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .balance-amount {
+            font-weight: bold;
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+
+        .demo-badge {
+            background: var(--accent);
+            color: var(--primary);
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+
+        .balance-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .balance-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+
+        .balance-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .deposit-btn {
+            background: linear-gradient(to right, var(--success), #00d8a3);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0, 184, 148, 0.3);
+        }
+
+        .deposit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 184, 148, 0.5);
+        }
+
+        .notification {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--danger);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 30px;
+        }
+
+        .sidebar {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .nav-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            border-left: 4px solid var(--accent);
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+            color: var(--accent);
+        }
+
+        .games-section {
+            position: relative;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .region-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 40px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid;
+        }
+
+        .indian-header {
+            border-color: var(--indian);
+        }
+
+        .american-header {
+            border-color: var(--american);
+        }
+
+        .european-header {
+            border-color: var(--european);
+        }
+
+        .region-flag {
+            font-size: 2.5rem;
+        }
+
+        .region-title {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .indian-title {
+            color: var(--indian);
+        }
+
+        .american-title {
+            color: var(--american);
+        }
+
+        .european-title {
+            color: var(--european);
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .game-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            position: relative;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+            background: var(--card-hover);
+        }
+
+        .indian-card:hover {
+            border-color: var(--indian);
+        }
+
+        .american-card:hover {
+            border-color: var(--american);
+        }
+
+        .european-card:hover {
+            border-color: var(--european);
+        }
+
+        .game-image {
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .indian-bg::before {
+            background: linear-gradient(45deg, rgba(255, 153, 51, 0.8), rgba(255, 102, 0, 0.8));
+        }
+
+        .american-bg::before {
+            background: linear-gradient(45deg, rgba(60, 59, 110, 0.8), rgba(40, 39, 90, 0.8));
+        }
+
+        .european-bg::before {
+            background: linear-gradient(45deg, rgba(0, 85, 164, 0.8), rgba(0, 65, 144, 0.8));
+        }
+
+        .game-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -1;
+        }
+
+        .game-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .indian-badge {
+            background: var(--indian);
+            color: #000;
+        }
+
+        .american-badge {
+            background: var(--american);
+            color: white;
+        }
+
+        .european-badge {
+            background: var(--european);
+            color: white;
+        }
+
+        .game-info {
+            padding: 20px;
+        }
+
+        .game-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .game-type {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-left: auto;
+        }
+
+        .indian-type {
+            background: rgba(255, 153, 51, 0.2);
+            color: var(--indian);
+        }
+
+        .american-type {
+            background: rgba(60, 59, 110, 0.2);
+            color: var(--american);
+        }
+
+        .european-type {
+            background: rgba(0, 85, 164, 0.2);
+            color: var(--european);
+        }
+
+        .game-description {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .players-online {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .play-btn {
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .indian-btn {
+            background: linear-gradient(to right, #FF9933, #FF6600);
+        }
+
+        .american-btn {
+            background: linear-gradient(to right, #3C3B6E, #28295A);
+        }
+
+        .european-btn {
+            background: linear-gradient(to right, #0055A4, #004190);
+        }
+
+        .play-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .indian-btn:hover {
+            box-shadow: 0 5px 15px rgba(255, 102, 0, 0.4);
+        }
+
+        .american-btn:hover {
+            box-shadow: 0 5px 15px rgba(60, 59, 110, 0.4);
+        }
+
+        .european-btn:hover {
+            box-shadow: 0 5px 15px rgba(0, 85, 164, 0.4);
+        }
+
+        .play-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(45deg);
+            transition: all 0.5s;
+        }
+
+        .play-btn:hover::after {
+            transform: translateX(100%) rotate(45deg);
+        }
+
+        .jackpot-section {
+            background: linear-gradient(135deg, #e55039, #eb2f06);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 30px 0;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(235, 47, 6, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .jackpot-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .jackpot-amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .rewards-section {
+            margin-top: 50px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .rewards-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--accent);
+            text-align: center;
+        }
+
+        .rewards-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .reward-day {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .reward-day.active {
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+
+        .reward-day.claimed {
+            background: rgba(0, 184, 148, 0.2);
+            border-color: var(--success);
+        }
+
+        .day-number {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+
+        .reward-amount {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .claim-btn {
+            background: var(--success);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .claim-btn:disabled {
+            background: rgba(255, 255, 255, 0.2);
+            cursor: not-allowed;
+        }
+
+        .popular-section {
+            margin-top: 50px;
+        }
+
+        .popular-games {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding: 10px 5px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent) var(--primary);
+        }
+
+        .popular-games::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .popular-games::-webkit-scrollbar-track {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        .popular-games::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 10px;
+        }
+
+        .popular-game-card {
+            min-width: 200px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+        }
+
+        .popular-game-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 204, 0, 0.5);
+        }
+
+        .popular-game-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .popular-game-title {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .popular-game-players {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .winning-notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+            color: var(--primary);
+            padding: 20px 40px;
+            border-radius: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: none;
+            animation: popIn 0.5s forwards;
+        }
+
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            margin-top: 50px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+
+        /* New additions for enhanced UI */
+        .hero-section {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        .hero-stat {
+            text-align: center;
+        }
+
+        .hero-stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .hero-stat-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .featured-game {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .featured-game-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 30px;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+        }
+
+        .featured-game-title {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .featured-game-desc {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .featured-game-btn {
+            background: var(--accent);
+            color: var(--primary);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .featured-game-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 204, 0, 0.4);
+        }
+
+        .floating-cards {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .floating-card {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.1;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-100vh) rotate(360deg); }
+        }
+
+        .search-bar {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: 30px;
+            border: none;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 1rem;
+            padding-left: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .game-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .rating-star {
+            color: var(--accent);
+        }
+
+        .rating-value {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .game-tags {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .game-tag {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .quick-action {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .quick-action:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-3px);
+        }
+
+        .quick-action-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+
+        .quick-action-title {
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .promo-banner {
+            background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+            border-radius: 15px;
+            padding: 20px;
+            margin: 30px 0;
+            text-align: center;
+            color: var(--primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .promo-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .promo-text {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+
+        .promo-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .promo-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(12, 36, 97, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .games-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .popular-games {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .popular-game-card {
+                min-width: 150px;
+            }
+            
+            .rewards-container {
+                flex-wrap: wrap;
+            }
+            
+            .reward-day {
+                min-width: calc(50% - 10px);
+            }
+            
+            .hero-stats {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .quick-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">🃏</div>
+                <h1>Global Cards Casino</h1>
+            </div>
+            <div class="user-info">
+                <div class="balance">
+                    <div>
+                        <span>Demo Balance:</span>
+                        <span class="balance-amount demo-balance">₹10,000</span>
+                        <span class="demo-badge">DEMO</span>
+                    </div>
+                    <div class="balance-controls">
+                        <button class="balance-btn" id="resetBalance">Reset</button>
+                        <button class="balance-btn" id="addBalance">+₹1000</button>
+                    </div>
+                </div>
+                <button class="deposit-btn">Deposit</button>
+            </div>
+            <div class="notification">Live Games Running!</div>
+        </header>
+
+        <div class="hero-section">
+            <div class="floating-cards">
+                <div class="floating-card" style="left: 10%; animation-delay: 0s;">🂡</div>
+                <div class="floating-card" style="left: 20%; animation-delay: 2s;">🂭</div>
+                <div class="floating-card" style="left: 30%; animation-delay: 4s;">🃁</div>
+                <div class="floating-card" style="left: 40%; animation-delay: 6s;">🃍</div>
+                <div class="floating-card" style="left: 50%; animation-delay: 8s;">🂾</div>
+                <div class="floating-card" style="left: 60%; animation-delay: 10s;">🃎</div>
+                <div class="floating-card" style="left: 70%; animation-delay: 12s;">🂱</div>
+                <div class="floating-card" style="left: 80%; animation-delay: 14s;">🃑</div>
+            </div>
+            <h1 class="hero-title">Experience Premium Card Gaming</h1>
+            <p class="hero-subtitle">Join thousands of players in the most exciting card games from around the world</p>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="hero-stat-value">50K+</div>
+                    <div class="hero-stat-label">Active Players</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">$5M+</div>
+                    <div class="hero-stat-label">Won Today</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">150+</div>
+                    <div class="hero-stat-label">Games Available</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <div class="quick-action">
+                <div class="quick-action-icon"><i class="fas fa-trophy"></i></div>
+                <div class="quick-action-title">Tournaments</div>
+            </div>
+            <div class="quick-action">
+                <div class="quick-action-icon"><i class="fas fa-gift"></i></div>
+                <div class="quick-action-title">Daily Bonuses</div>
+            </div>
+            <div class="quick-action">
+                <div class="quick-action-icon"><i class="fas fa-users"></i></div>
+                <div class="quick-action-title">Friends</div>
+            </div>
+            <div class="quick-action">
+                <div class="quick-action-icon"><i class="fas fa-history"></i></div>
+                <div class="quick-action-title">History</div>
+            </div>
+        </div>
+
+        <div class="jackpot-section">
+            <div class="jackpot-title">PROGRESSIVE JACKPOT</div>
+            <div class="jackpot-amount">$2,458,921</div>
+        </div>
+
+        <div class="promo-banner">
+            <div class="promo-title">NEW PLAYER BONUS!</div>
+            <div class="promo-text">Get 100% bonus on your first deposit up to $500</div>
+            <button class="promo-btn">CLAIM NOW</button>
+        </div>
+
+        <div class="search-bar">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" class="search-input" placeholder="Search games...">
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="nav-item active">
+                    <span class="nav-icon">🃏</span>
+                    <span>All Games</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">🇮🇳</span>
+                    <span>Indian Card Games</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">🇺🇸</span>
+                    <span>American Card Games</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">🇪🇺</span>
+                    <span>European Card Games</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon">🎁</span>
+                    <span>7 Day Rewards</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon"><i class="fas fa-trophy"></i></span>
+                    <span>Tournaments</span>
+                </div>
+                <div class="nav-item">
+                    <span class="nav-icon"><i class="fas fa-star"></i></span>
+                    <span>VIP Club</span>
+                </div>
+            </div>
+
+            <div class="games-section">
+                <!-- Featured Game -->
+                <div class="featured-game">
+                    <div class="game-image indian-bg" style="height: 300px; display: flex; align-items: center; justify-content: center; font-size: 6rem;">
+                        🃏🃏🃏
+                    </div>
+                    <div class="featured-game-content">
+                        <h2 class="featured-game-title">Teen Patti - High Stakes</h2>
+                        <p class="featured-game-desc">Join the most exciting Teen Patti tables with high limits and premium players</p>
+                        <button class="featured-game-btn">PLAY NOW</button>
+                    </div>
+                </div>
+
+                <!-- Indian Card Games Section -->
+                <div class="region-header indian-header">
+                    <div class="region-flag">🇮🇳</div>
+                    <div class="region-title indian-title">Indian Card Games</div>
+                </div>
+                
+                <div class="games-grid">
+                    <div class="game-card indian-card">
+                        <div class="game-image indian-bg">🃏🃏🃏</div>
+                        <div class="game-badge indian-badge">TRENDING</div>
+                        <div class="game-info">
+                            <div class="game-rating">
+                                <span class="rating-star">★★★★★</span>
+                                <span class="rating-value">4.9 (2.1k)</span>
+                            </div>
+                            <div class="game-tags">
+                                <span class="game-tag">Fast</span>
+                                <span class="game-tag">Multiplayer</span>
+                                <span class="game-tag">High Stakes</span>
+                            </div>
+                            <div class="game-title">
+                                Teen Patti
+                                <span class="game-type indian-type">Indian</span>
+                            </div>
+                            <div class="game-description">
+                                The Indian poker variant. Bet, bluff and win with the best three-card hand. Simple, fast and exciting!
+                            </div>
+                            <div class="game-stats">
+                                <span class="players-online">👥 1,243 online</span>
+                                <span>Payout: 97.8%</span>
+                            </div>
+                            <a href="teenpatti.html"><button class="play-btn indian-btn">JOIN TABLE</button></a>
+                        </div>
+                    </div>
+
+                    <div class="game-card indian-card">
+                        <div class="game-image indian-bg">🃍🃎</div>
+                        <div class="game-badge indian-badge">POPULAR</div>
+                        <div class="game-info">
+                            <div class="game-rating">
+                                <span class="rating-star">★★★★☆</span>
+                                <span class="rating-value">4.7 (1.5k)</span>
+                            </div>
+                            <div class="game-tags">
+                                <span class="game-tag">Simple</span>
+                                <span class="game-tag">Quick</span>
+                            </div>
+                            <div class="game-title">
+                                Andar Bahar
+                                <span class="game-type indian-type">Indian</span>
+                            </div>
+                            <div class="game-description">
+                                Traditional Indian game of chance. Simple rules, fast gameplay and exciting side bets.
+                            </div>
+                            <div class="game-stats">
+                                <span class="players-online">👥 892 online</span>
+                                <span>Payout: 96.5%</span>
+                            </div>
+                            <a href="andarbahar.html"><button class="play-btn indian-btn">PLAY NOW</button></a>
+                        </div>
+                    </div>
+
+                    <div class="game-card indian-card">
+                        <div class="game-image indian-bg">🃍🃎🃍🃎</div>
+                        <div class="game-info">
+                            <div class="game-rating">
+                                <span class="rating-star">★★★★★</span>
+                                <span class="rating-value">4.8 (3.2k)</span>
+                            </div>
+                            <div class="game-tags">
+                                <span class="game-tag">Strategy</span>
+                                <span class="game-tag">Skill-based</span>
+                            </div>
+                            <div class="game-title">
+                                Rummy
+                                <span class="game-type indian-type">Indian</span>
+                            </div>
+                            <div class="game-description">
+                                Form valid sequences and sets. A game of skill, strategy and quick thinking. Multiple variants available.
+                            </div>
+                            <div class="game-stats">
+                                <span class="players-online">👥 1,567 online</span>
+                                <span>Payout: 95.8%</span>
+                            </div>
+                            <a href="rummy.html"><button class="play-btn indian-btn">PLAY NOW</button></a>
+                        </div>
+                    </div>
+
+                    <div class="game-card indian-card">
+                        <div class="game-image indian-bg">🃏🃍🃎</div>
+                        <div class="game-info">
+                            <div class="game-rating">
+                                <span class="rating-star">★★★★☆</span>
+                                <span class="rating-value">4.5 (842)</span>
+                            </div>
+                            <div class="game-tags">
+                                <span class="game-tag">Regional</span>
+                                <span class="game-tag">Classic</span>
+                            </div>
+                            <div class="game-title">
+                                Paplu
+                                <span class="game-type indian-type">Indian</span>
+                            </div>
+                            <div class="game-description">
+                                Popular three-card game from South India. Similar to poker but with unique scoring rules.
+                            </div>
+                            <div class="game-stats">
+                                <span class="players-online">👥 634 online</span>
+                                <span>Payout: 96.2%</span>
+                            </div>
+                            <a href="paplu.html"><button class="play-btn indian-btn">JOIN TABLE</button></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- American Card Games Section -->
+                <div class="region-header american-header">
+                    <div class="region-flag">🇺🇸</div>
+                    <div class="region-title american-title">American Card Games</div>
+                </div>
+                
+                <div class="games-grid">
+                    <div class="game-card american-card">
+                        <div class="game-image american-bg">♠️♥️♦️♣️</div>
+                        <div class="game-badge american-badge">PREMIUM</div>
+                        <div class="game-info">
+                            <div class="game-rating">
+                                <span class="rating-star">★★★★★</span>
+                                <span class="rating-value">4.9 (4.7k)</span>
+                            </div>
+                            <div class="game-tags">
+                                <span class="game-tag">Strategy</span>
+                                <span class="game-tag">Competitive</span>
+                                <span class="game-tag">World Class</span>
+                            </div>
+                            <div class="game-title">
+                                Texas Hold'em
+                                <span class="game-type american-type">American</span>
+                            </div>
+                            <div class="game-description">
+                                The world's most popular poker game. Strategic gameplay with community cards and intense betting rounds.
+                            </div>
+                            <div class="game-stats">
+                                <span class="players-online">👥 2,154 online</span>
+                                <span>Payout: 98.2%</span>
+                            </div>
+                            <a href="texas.html"><button class="play-btn american-btn">JOIN TABLE</button></a>
+                        </div>
+                    </div>
+
+                    <div class="game-card american-card">
+                        <div class="game-image american-bg">🃁🃂</div>
+                        <div class="game-badge american-badge">CLASSIC</div>
+                        <div class="game-info">
+                            <div class="game-rating">
+                                <span class="rating-star">★★★★★</span>
+                                <span class="rating-value">4.9 (5.2k)</span>
+                            </div>
+                            <div class="game-tags">
+                                <span class="game-tag">Classic</span>
+                                <span class="game-tag">Easy to Learn</span>
+                            </div>
+                            <div class="game-title">
+                                Blackjack
+                                <span class="game-type american-type">American</span>
+                            </div>
+                            <div class="game-description">
+                                Beat the dealer to 21. The ultimate casino card game with multiple side bets and bonus features.
+                            </div>
+                            <div class="game-stats">
+                                <span class="players-online">👥 1,756 online</span>
+                                <span>Payout: 99.5%</span>
+                            </div>
+                            <a href="blackjack.html"><button class="play-btn american-btn">PLAY NOW</button></a>
+                        </div>
+                    </div>
+
+                    <div class="game-card american-card">
+                        <div class="game-image american-bg">🃏🃏</div>
+                        <div class="game-info">
+                            <div class="game-rating">
+                                <span class="rating-star">★★★★☆</span>
+                                <span class="rating-value">4.6 (1.8k)</span>
+                            </div>
+                            <div class="game-tags">
+                                <span class="game-tag">Strategic</span>
+                                <span class="game-tag">Action-packed</span>
+                            </div>
+                            <div class="game-title">
+                                Omaha
+                                <span class="game-type american-type">American</span>
+                            </div>
+                            <div class="game-description">
+                                Similar to Texas Hold'em but with four hole cards. Must use exactly two hole cards with three community cards.
+                            </div>
+                            <div class="game-stats">
+                                <span class="players-online">👥 987 online</span>
+                                <span>Payout: 97.5%</span>
+                            </div>
+                           <a href="omaha.html"><button class="play-btn american-btn">JOIN TABLE</button></a>
+                        </div>
+                    </div>
+
+                    <div class="game-card american-card">
+                        <div class="game-image american-bg">♦️♠️</div>
+                        <div class="game-info">
+                            <div class="game-rating">
+                                <span class="rating-star">★★★★☆</span>
+                                <span class="rating-value">4.5 (1.2k)</span>
+                            </div>
+                            <div class="game-tags">
+                                <span class="game-tag">Fast-paced</span>
+                                <span class="game-tag">Simple</span>
+                            </div>
+                            <div class="game-title">
+                                Three Card Poker
+                                <span class="game-type american-type">American</span>
+                            </div>
+                            <div class="game-description">
+                                Play against the dealer with just three cards. Two betting options: Pair Plus and Ante-Play.
+                            </div>
+                            <div class="game-stats">
+                                <span class="players-online">👥 743 online</span>
+                                <span>Payout: 97.1%</span>
+                            </div>
+                            <a href="threecard.html"><button class="play-btn american-btn">PLAY NOW</button></a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- European Card Games Section -->
+                <div class="region-header european-header">
+                    <div class="region-flag">🇪🇺</div>
+                    <div class="region-title european-title">European Card Games</div>
+                </div>
+                
+                <div class="games-grid">
+                    <div class="game-card european-card">
+                        <div class="game-image european-bg">👑💎</div>
+                        <div class="game-badge european-badge">ELEGANT</div>
+                        <div class="game-info">
+                            <div class="game-rating">
+                                <span class="rating-star">★★★★★</span>
+                                <span class="rating-value">4.8 (2.3k)</span>
+                            </div>
+                            <div class="game-tags">
+                                <span class="game-tag">Elegant</span>
+                                <span class="game-tag">High Roller</span>
+                            </div>
+                            <div class="game-title">
+                                Baccarat
+                                <span class="game-type european-type">European</span>
+                            </div>
+                            <div class="game-description">
+                                The elegant European card game. Bet on Player, Banker, or Tie. Simple rules with high stakes appeal.
+                            </div>
+                            <div class="game-stats">
+                                <span class="players-online">👥 1,432 online</span>
+                                <span>Payout: 98.5%</span>
+                            </div>
+                            <a href="baccarat.html"><button class="play-btn european-btn">PLAY NOW</button></a>
+                        </div>
+                    </div>
+
+                    <div class="game-card european-card">
+                        <div class="game-image european-bg">🂡🂱🃁</div>
+                        <div class="game-badge european-badge">CLASSIC</div>
+                        <div class="game-info">
+                            <div class="game-rating">
+                                <span class="rating-star">★★★★☆</span>
+                                <span class="rating-value">4.4 (956)</span>
+                            </div>
+                            <div class="game-tags">
+                                <span class="game-tag">British</span>
+                                <span class="game-tag">Classic</span>
+                            </div>
+                            <div class="game-title">
+                                Pontoon
+                                <span class="game-type european-type">European</span>
+                            </div>
+                            <div class="game-description">
+                                British version of blackjack with different terminology and rules. Twist, stick, buy and pontoon!
+                            </div>
+                            <div class="game-stats">
+                                <span class="players-online">👥 654 online</span>
+                                <span>Payout: 98.8%</span>
+                            </div>
+                            <button class="play-btn european-btn">PLAY NOW</button>
+                        </div>
+                    </div>
+
+                    <div class="game-card european-card">
+                        <div class="game-image european-bg">🂾🃎</div>
+                        <div class="game-info">
+                            <div class="game-rating">
+                                <span class="rating-star">★★★★☆</span>
+                                <span class="rating-value">4.3 (621)</span>
+                            </div>
+                            <div class="game-tags">
+                                <span class="game-tag">French</span>
+                                <span class="game-tag">Interactive</span>
+                            </div>
+                            <div class="game-title">
+                                Chemin de Fer
+                                <span class="game-type european-type">European</span>
+                            </div>
+                            <div class="game-description">
+                                French version of baccarat where players take turns being the banker. More player interaction.
+                            </div>
+                            <div class="game-stats">
+                                <span class="players-online">👥 321 online</span>
+                                <span>Payout: 97.9%</span>
+                            </div>
+                            <a href="chimin.html"><button class="play-btn european-btn">JOIN TABLE</button></a>
+                        </div>
+                    </div>
+
+                    <div class="game-card european-card">
+                        <div class="game-image european-bg">🃍🃎🃍</div>
+                        <div class="game-info">
+                            <div class="game-rating">
+                                <span class="rating-star">★★★★☆</span>
+                                <span class="rating-value">4.5 (734)</span>
+                            </div>
+                            <div class="game-tags">
+                                <span class="game-tag">French</span>
+                                <span class="game-tag">Partnership</span>
+                            </div>
+                            <div class="game-title">
+                                Belote
+                                <span class="game-type european-type">European</span>
+                            </div>
+                            <div class="game-description">
+                                Popular French trick-taking game played with 32 cards. Requires strategy and partnership.
+                            </div>
+                            <div class="game-stats">
+                                <span class="players-online">👥 543 online</span>
+                                <span>Payout: 96.7%</span>
+                            </div>
+                            <a href="belote.html"><button class="play-btn european-btn">PLAY NOW</button></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="rewards-section">
+            <h2 class="rewards-title">7 Day Rewards</h2>
+            <div class="rewards-container">
+                <div class="reward-day active">
+                    <div class="day-number">Day 1</div>
+                    <div class="reward-amount">₹100 Bonus</div>
+                    <button class="claim-btn">CLAIM</button>
+                </div>
+                <div class="reward-day">
+                    <div class="day-number">Day 2</div>
+                    <div class="reward-amount">₹150 Bonus</div>
+                    <button class="claim-btn" disabled>CLAIM TOMORROW</button>
+                </div>
+                <div class="reward-day">
+                    <div class="day-number">Day 3</div>
+                    <div class="reward-amount">₹200 Bonus</div>
+                    <button class="claim-btn" disabled>CLAIM IN 2 DAYS</button>
+                </div>
+                <div class="reward-day">
+                    <div class="day-number">Day 4</div>
+                    <div class="reward-amount">₹250 Bonus</div>
+                    <button class="claim-btn" disabled>CLAIM IN 3 DAYS</button>
+                </div>
+                <div class="reward-day">
+                    <div class="day-number">Day 5</div>
+                    <div class="reward-amount">₹300 Bonus</div>
+                    <button class="claim-btn" disabled>CLAIM IN 4 DAYS</button>
+                </div>
+                <div class="reward-day">
+                    <div class="day-number">Day 6</div>
+                    <div class="reward-amount">₹400 Bonus</div>
+                    <button class="claim-btn" disabled>CLAIM IN 5 DAYS</button>
+                </div>
+                <div class="reward-day">
+                    <div class="day-number">Day 7</div>
+                    <div class="reward-amount">₹500 Bonus</div>
+                    <button class="claim-btn" disabled>CLAIM IN 6 DAYS</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="popular-section">
+            <h2 class="section-title">Live Tables - Join Now!</h2>
+            <div class="popular-games">
+                <div class="popular-game-card">
+                    <div class="popular-game-icon">🃏🃏🃏</div>
+                    <div class="popular-game-title">Teen Patti</div>
+                    <div class="popular-game-players">High Stakes Table</div>
+                </div>
+                <div class="popular-game-card">
+                    <div class="popular-game-icon">♠️♥️</div>
+                    <div class="popular-game-title">Texas Hold'em</div>
+                    <div class="popular-game-players">Tournament Running</div>
+                </div>
+                <div class="popular-game-card">
+                    <div class="popular-game-icon">👑💎</div>
+                    <div class="popular-game-title">Baccarat</div>
+                    <div class="popular-game-players">VIP Room Open</div>
+                </div>
+                <div class="popular-game-card">
+                    <div class="popular-game-icon">🃍🃎</div>
+                    <div class="popular-game-title">Andar Bahar</div>
+                    <div class="popular-game-players">Fast & Furious</div>
+                </div>
+                <div class="popular-game-card">
+                    <div class="popular-game-icon">🃁🃂</div>
+                    <div class="popular-game-title">Blackjack</div>
+                    <div class="popular-game-players">Live Dealer</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Global Card Casino - For entertainment purposes only. Must be 18+ to play. Please gamble responsibly.</p>
+        </footer>
+    </div>
+
+    <div class="winning-notification" id="winNotification">Big Win! +₹500</div>
+
+    <script>
+        // Demo Account Management
+        const DemoAccount = {
+            init: function(defaultBalance = 10000) {
+                if (!localStorage.getItem('casinoDemoBalance')) {
+                    localStorage.setItem('casinoDemoBalance', defaultBalance);
+                }
+                this.updateUI();
+                return this.getBalance();
+            },
+
+            getBalance: function() {
+                return parseFloat(localStorage.getItem('casinoDemoBalance')) || 10000;
+            },
+
+            setBalance: function(amount) {
+                localStorage.setItem('casinoDemoBalance', amount);
+                this.updateUI();
+                return amount;
+            },
+
+            updateBalance: function(change) {
+                const current = this.getBalance();
+                const newBalance = Math.max(0, current + change);
+                return this.setBalance(newBalance);
+            },
+
+            updateUI: function() {
+                const displays = document.querySelectorAll('.demo-balance');
+                const currentBalance = this.getBalance();
+                
+                displays.forEach(el => {
+                    el.textContent = '₹' + currentBalance.toLocaleString('en-IN');
+                });
+            },
+
+            resetBalance: function(defaultBalance = 10000) {
+                return this.setBalance(defaultBalance);
+            }
+        };
+
+        // Interactive elements and dynamic features
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize demo account
+            DemoAccount.init();
+            
+            // Balance control buttons
+            document.getElementById('resetBalance').addEventListener('click', function() {
+                DemoAccount.resetBalance();
+                showMessage('Demo balance reset to ₹10,000', 'success');
+            });
+
+            document.getElementById('addBalance').addEventListener('click', function() {
+                DemoAccount.updateBalance(1000);
+                showMessage('Added ₹1,000 to demo balance', 'success');
+            });
+
+            // Navigation items
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    navItems.forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Scroll to the corresponding section
+                    const sectionName = this.textContent.trim();
+                    if (sectionName === "Indian Card Games") {
+                        document.querySelector('.indian-header').scrollIntoView({ behavior: 'smooth' });
+                    } else if (sectionName === "American Card Games") {
+                        document.querySelector('.american-header').scrollIntoView({ behavior: 'smooth' });
+                    } else if (sectionName === "European Card Games") {
+                        document.querySelector('.european-header').scrollIntoView({ behavior: 'smooth' });
+                    } else if (sectionName === "7 Day Rewards") {
+                        document.querySelector('.rewards-section').scrollIntoView({ behavior: 'smooth' });
+                    }
+                    
+                    // Add a subtle animation when switching tabs
+                    this.style.transform = 'translateX(0)';
+                    setTimeout(() => {
+                        this.style.transform = 'translateX(5px)';
+                    }, 100);
+                });
+            });
+
+            // Game cards with enhanced interaction
+            const gameCards = document.querySelectorAll('.game-card');
+            gameCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const gameTitle = this.querySelector('.game-title').textContent.split('\n')[0];
+                    
+                    // Add visual feedback
+                    this.style.transform = 'translateY(-15px) scale(1.02)';
+                    setTimeout(() => {
+                        this.style.transform = 'translateY(-10px) rotateX(5deg)';
+                    }, 200);
+                    
+                    // Show loading message
+                    showMessage(`Loading ${gameTitle}...`, 'info');
+                    
+                    // Simulate game loading
+                    setTimeout(() => {
+                        showMessage(`${gameTitle} loaded! Good luck!`, 'success');
+                    }, 1500);
+                });
+            });
+
+            // Popular game cards
+            const popularCards = document.querySelectorAll('.popular-game-card');
+            popularCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const gameTitle = this.querySelector('.popular-game-title').textContent;
+                    
+                    // Visual feedback
+                    this.style.transform = 'translateY(-8px)';
+                    setTimeout(() => {
+                        this.style.transform = 'translateY(-5px)';
+                    }, 200);
+                    
+                    showMessage(`Joining ${gameTitle} table...`, 'info');
+                });
+            });
+
+            // Deposit button with enhanced functionality
+            const depositBtn = document.querySelector('.deposit-btn');
+            depositBtn.addEventListener('click', function() {
+                // Visual feedback
+                this.style.transform = 'translateY(-4px)';
+                setTimeout(() => {
+                    this.style.transform = 'translateY(-2px)';
+                }, 200);
+                
+                const amount = prompt('Enter deposit amount:');
+                if (amount && !isNaN(amount) && amount > 0) {
+                    DemoAccount.updateBalance(parseFloat(amount));
+                    
+                    // Show success message with animation
+                    showMessage(`Successfully deposited ₹${amount}`, 'success');
+                    
+                    // Occasionally show a bonus offer
+                    if (Math.random() > 0.7) {
+                        setTimeout(() => {
+                            showMessage(`Bonus! Get 20% extra on your next deposit!`, 'bonus');
+                        }, 2000);
+                    }
+                } else if (amount !== null) {
+                    showMessage('Please enter a valid amount', 'error');
+                }
+            });
+
+            // Play buttons with enhanced interaction
+            const playButtons = document.querySelectorAll('.play-btn');
+            playButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.stopPropagation(); // Prevent triggering the card click event
+                    
+                    // Ripple effect
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size/2;
+                    const y = e.clientY - rect.top - size/2;
+                    
+                    ripple.style.width = ripple.style.height = size + 'px';
+                    ripple.style.left = x + 'px';
+                    ripple.style.top = y + 'px';
+                    ripple.classList.add('ripple');
+                    
+                    this.appendChild(ripple);
+                    
+                    setTimeout(() => {
+                        ripple.remove();
+                    }, 600);
+                    
+                    const gameTitle = this.closest('.game-card').querySelector('.game-title').textContent.split('\n')[0];
+                    showMessage(`Starting ${gameTitle}... Good luck!`, 'info');
+                    
+                    // Simulate occasional wins with demo balance updates
+                    if (Math.random() > 0.8) {
+                        setTimeout(() => {
+                            simulateWin();
+                        }, 3000);
+                    }
+                });
+            });
+
+            // Claim reward buttons
+            const claimButtons = document.querySelectorAll('.claim-btn');
+            claimButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    if (!this.disabled) {
+                        const rewardAmount = this.parentElement.querySelector('.reward-amount').textContent;
+                        const dayNumber = this.parentElement.querySelector('.day-number').textContent;
+                        
+                        // Update demo balance
+                        const rewardValue = parseFloat(rewardAmount.replace('₹', '').replace(' Bonus', ''));
+                        DemoAccount.updateBalance(rewardValue);
+                        
+                        // Mark as claimed
+                        this.parentElement.classList.add('claimed');
+                        this.textContent = 'CLAIMED';
+                        this.disabled = true;
+                        
+                        // Show success message
+                        showMessage(`Claimed ${rewardAmount} from ${dayNumber}!`, 'success');
+                        
+                        // Activate next day if available
+                        const nextDay = this.parentElement.nextElementSibling;
+                        if (nextDay && nextDay.classList.contains('reward-day')) {
+                            nextDay.classList.add('active');
+                            nextDay.querySelector('.claim-btn').disabled = false;
+                            nextDay.querySelector('.claim-btn').textContent = 'CLAIM NOW';
+                        }
+                    }
+                });
+            });
+
+            // Animate jackpot
+            const jackpotElement = document.querySelector('.jackpot-amount');
+            let jackpotValue = 2458921;
+            
+            setInterval(() => {
+                jackpotValue += Math.floor(Math.random() * 100) + 50;
+                jackpotElement.textContent = '$' + jackpotValue.toLocaleString('en-US');
+                
+                // Occasionally add a jackpot increase animation
+                if (Math.random() > 0.9) {
+                    jackpotElement.style.transform = 'scale(1.1)';
+                    jackpotElement.style.color = '#ffcc00';
+                    setTimeout(() => {
+                        jackpotElement.style.transform = 'scale(1)';
+                        jackpotElement.style.color = '';
+                    }, 500);
+                }
+            }, 3000);
+
+            // Show random notifications
+            setInterval(() => {
+                const messages = [
+                    "Player 'LuckyStar' just won ₹2,500!",
+                    "New tournament starting in 10 minutes!",
+                    "Weekly bonus available - claim now!",
+                    "High roller table now open!",
+                    "New game variant released!"
+                ];
+                
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                showMessage(randomMessage, 'info');
+            }, 15000);
+
+            // Simulate online player count changes
+            setInterval(() => {
+                const playerCounts = document.querySelectorAll('.players-online');
+                playerCounts.forEach(count => {
+                    const current = parseInt(count.textContent.match(/\d+/)[0]);
+                    const change = Math.floor(Math.random() * 20) - 8;
+                    const newCount = Math.max(100, current + change);
+                    count.textContent = `👥 ${newCount.toLocaleString()} online`;
+                });
+            }, 8000);
+
+            // Quick actions
+            const quickActions = document.querySelectorAll('.quick-action');
+            quickActions.forEach(action => {
+                action.addEventListener('click', function() {
+                    const title = this.querySelector('.quick-action-title').textContent;
+                    showMessage(`${title} feature coming soon!`, 'info');
+                });
+            });
+
+            // Promo banner button
+            const promoBtn = document.querySelector('.promo-btn');
+            promoBtn.addEventListener('click', function() {
+                showMessage('New player bonus activated!', 'bonus');
+            });
+
+            // Featured game button
+            const featuredBtn = document.querySelector('.featured-game-btn');
+            featuredBtn.addEventListener('click', function() {
+                showMessage('Joining Teen Patti High Stakes table...', 'info');
+            });
+
+            // Function to show messages
+            function showMessage(message, type) {
+                // Create message element
+                const messageEl = document.createElement('div');
+                messageEl.textContent = message;
+                messageEl.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: ${type === 'error' ? '#e55039' : type === 'success' ? '#00b894' : type === 'bonus' ? '#ff9a00' : '#1e3799'};
+                    color: white;
+                    padding: 15px 25px;
+                    border-radius: 10px;
+                    z-index: 1000;
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                    transform: translateX(100%);
+                    transition: transform 0.3s;
+                    max-width: 300px;
+                `;
+                
+                document.body.appendChild(messageEl);
+                
+                // Animate in
+                setTimeout(() => {
+                    messageEl.style.transform = 'translateX(0)';
+                }, 100);
+                
+                // Animate out and remove
+                setTimeout(() => {
+                    messageEl.style.transform = 'translateX(100%)';
+                    setTimeout(() => {
+                        document.body.removeChild(messageEl);
+                    }, 300);
+                }, 4000);
+            }
+
+            // Function to simulate a win
+            function simulateWin() {
+                const winAmount = Math.floor(Math.random() * 1000) + 100;
+                const notification = document.getElementById('winNotification');
+                notification.textContent = `Big Win! +₹${winAmount}`;
+                notification.style.display = 'block';
+                
+                // Update demo balance
+                DemoAccount.updateBalance(winAmount);
+                
+                // Hide notification after delay
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 3000);
+            }
+
+            // Add CSS for ripple effect
+            const style = document.createElement('style');
+            style.textContent = `
+                .ripple {
+                    position: absolute;
+                    border-radius: 50%;
+                    background: rgba(255, 255, 255, 0.6);
+                    transform: scale(0);
+                    animation: ripple-animation 0.6s linear;
+                }
+                
+                @keyframes ripple-animation {
+                    to {
+                        transform: scale(4);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>
